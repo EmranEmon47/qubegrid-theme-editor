@@ -34,6 +34,8 @@ export function useImageUpload() {
         canvas.height = Math.max(1, Math.round(bitmap.height * scale));
         const context = canvas.getContext("2d");
         if (!context) throw new Error("This browser could not process the image.");
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
         for (const quality of [0.9, 0.82, 0.74, 0.66, 0.58]) {
           const blob = await canvasToJpeg(canvas, quality);

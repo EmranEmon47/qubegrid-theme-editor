@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnnouncementBar } from "@/components/storefront/AnnouncementBar";
 import { FeaturedProducts } from "@/components/storefront/FeaturedProducts";
 import { HeroSection } from "@/components/storefront/HeroSection";
@@ -8,7 +8,6 @@ import { StoreFooter } from "@/components/storefront/StoreFooter";
 import { StoreHeader } from "@/components/storefront/StoreHeader";
 import { useThemeEditor } from "@/hooks/useThemeEditor";
 import { getThemeStyle } from "@/utils/themeVariables";
-import type { StoreSection } from "@/types/theme";
 
 export type PreviewMode = "desktop" | "mobile";
 
@@ -38,12 +37,6 @@ export function StorefrontPreview({ mode }: { mode: PreviewMode }) {
     return () => observer.disconnect();
   }, [mode]);
 
-  const sectionContent = useMemo<Record<StoreSection, React.ReactNode>>(() => ({
-    hero: theme.hero.enabled ? <HeroSection theme={theme} /> : null,
-    featuredProducts: theme.featuredProducts.enabled ? <FeaturedProducts theme={theme} /> : null,
-    footer: theme.footer.enabled ? <StoreFooter theme={theme} /> : null,
-  }), [theme]);
-
   return (
     <div className="preview-column">
       <div className="preview-meta"><div><span className="preview-live-dot" />Live preview</div><span>{width}px viewport</span></div>
@@ -53,8 +46,10 @@ export function StorefrontPreview({ mode }: { mode: PreviewMode }) {
             <div className="storefront" data-preview-mode={mode} style={{ ...getThemeStyle(theme), width }}>
               {theme.header.announcementEnabled && <AnnouncementBar text={theme.header.announcementText} />}
               <StoreHeader theme={theme} />
-              {theme.sectionOrder.map((section) => <div key={section}>{sectionContent[section]}</div>)}
-              <div className="store-credit"><span>✳</span> Thoughtfully sourced. Slowly roasted. Always shared.</div>
+              {theme.hero.enabled && <HeroSection theme={theme} />}
+              {theme.featuredProducts.enabled && <FeaturedProducts theme={theme} />}
+              {theme.footer.enabled && <StoreFooter theme={theme} />}
+              <div className="store-credit"><span>◈</span> Thoughtfully sourced. Slowly roasted. Always shared.</div>
             </div>
           </div>
         </div>

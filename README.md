@@ -10,6 +10,7 @@ A responsive theme customization workspace for **Ember & Oak Coffee**, a fiction
 - Next.js App Router, React, TypeScript, and Tailwind CSS
 - `next/font/google` for Work Sans, Fraunces, DM Sans, and Lora
 - React Context and `useReducer` for theme state and undo/redo
+- Tailwind utility classes for reusable settings controls, tabs, panels, and product cards
 - Versioned browser `localStorage`; there is no backend or API
 - Vitest for reducer and storage tests
 
@@ -48,7 +49,7 @@ The storefront preview uses a 1280 CSS-pixel desktop canvas or a 390 CSS-pixel m
 
 ## State and persistence
 
-The provider starts from defaults, reads and validates the versioned localStorage record after mount, and waits for that read before enabling saves. Invalid or unavailable storage falls back safely and displays a status message. Theme edits, section visibility/order, product selection, and reset are reducer actions. Undo/redo keeps at most 30 snapshots and groups related text edits.
+The provider starts from defaults, reads and validates the versioned localStorage record after mount, and waits for that read before enabling saves. Invalid or unavailable storage falls back safely and displays a status message. Theme edits, section visibility, product selection, and reset are reducer actions. Undo/redo keeps at most 30 snapshots and groups related edits.
 
 Local image uploads are limited to 5 MB, resized to a maximum 1600 pixels on the long edge, and encoded as JPEG data URLs under 1 MB. External image and navigation URLs are restricted to safe HTTP(S) links (with supported local paths for navigation). Preview links are intercepted and stay inside the editor.
 
@@ -56,4 +57,7 @@ Local image uploads are limited to 5 MB, resized to a maximum 1600 pixels on the
 
 - The storefront uses a fixed mock product catalog and illustrative product imagery; it is not connected to a commerce platform.
 - Uploaded images are stored in browser localStorage, so available image storage depends on the browser's quota.
-- The assessment form must be submitted manually by the project owner; this project does not submit it.
+
+## Included optional features
+
+- Reset confirmation, grouped undo/redo, local image upload preview, and reduced-motion-aware preview transitions.

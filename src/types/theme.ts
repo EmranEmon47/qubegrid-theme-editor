@@ -1,4 +1,6 @@
-export type StoreFont = "Work Sans" | "Fraunces" | "DM Sans" | "Lora";
+import type { StoreFont } from "@/constants/fonts";
+
+export type { StoreFont } from "@/constants/fonts";
 export type StoreSection = "hero" | "featuredProducts" | "footer";
 
 export interface GeneralSettings {
@@ -58,5 +60,4 @@ export interface ThemeConfig {
   hero: HeroSettings;
   featuredProducts: FeaturedProductsSettings;
   footer: FooterSettings;
-  sectionOrder: StoreSection[];
 }

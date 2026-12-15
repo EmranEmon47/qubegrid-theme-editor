@@ -26,10 +26,7 @@ export function validateImageUrl(value: string): string | null {
   }
 }
 
-export function isSafeExternalUrl(value: string): boolean {
-  return validateLinkUrl(value) !== null;
-}
-
-export function isValidHexColor(value: string): boolean {
-  return /^#[0-9a-f]{6}$/i.test(value);
+export function validateExternalImageUrl(value: string): string | null {
+  const valid = validateImageUrl(value);
+  return valid?.startsWith("data:") ? null : valid;
 }

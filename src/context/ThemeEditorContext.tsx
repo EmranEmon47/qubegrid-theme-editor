@@ -11,7 +11,7 @@ type Action =
   | { type: "storage_error"; issue: string | null }
   | { type: "general"; patch: Partial<GeneralSettings>; groupKey?: string }
   | { type: "header"; patch: Partial<HeaderSettings>; groupKey?: string }
-  | { type: "navigation"; id: string; patch: { label?: string; url?: string } }
+  | { type: "navigation"; id: string; patch: { label?: string; url?: string }; groupKey?: string }
   | { type: "add_navigation" }
   | { type: "remove_navigation"; id: string }
   | { type: "hero"; patch: Partial<HeroSettings>; groupKey?: string }
@@ -20,13 +20,13 @@ type Action =
   | { type: "toggle_product"; id: string }
   | { type: "set_product_limit"; limit: number }
   | { type: "toggle_section"; section: StoreSection; enabled: boolean }
-  | { type: "reorder_sections"; active: StoreSection; over: StoreSection }
   | { type: "reset" }
   | { type: "end_group" }
   | { type: "undo" }
   | { type: "redo" };
 
 const HISTORY_LIMIT = 30;
+type GroupedAction = Extract<Action, { type: "general" | "header" | "navigation" | "hero" | "featured" | "footer" }>;
 
 export function createInitialEditorState(theme: ThemeConfig = cloneDefaultTheme()): EditorState {
   return { theme, past: [], future: [], groupKey: null, loaded: false, storageError: null };
@@ -45,7 +45,7 @@ export function themeReducer(state: EditorState, action: Action): EditorState {
     case "storage_error": return { ...state, storageError: action.issue };
     case "general": return recordTheme(state, { ...state.theme, general: { ...state.theme.general, ...action.patch } }, action.groupKey);
     case "header": return recordTheme(state, { ...state.theme, header: { ...state.theme.header, ...action.patch } }, action.groupKey);
-    case "navigation": return recordTheme(state, { ...state.theme, header: { ...state.theme.header, navigation: state.theme.header.navigation.map((item) => item.id === action.id ? { ...item, ...action.patch } : item) } });
+    case "navigation": return recordTheme(state, { ...state.theme, header: { ...state.theme.header, navigation: state.theme.header.navigation.map((item) => item.id === action.id ? { ...item, ...action.patch } : item) } }, action.groupKey);
     case "add_navigation": {
       const id = `nav-${globalThis.crypto?.randomUUID?.() ?? Date.now()}`;
       return recordTheme(state, { ...state.theme, header: { ...state.theme.header, navigation: [...state.theme.header.navigation, { id, label: "New link", url: "/" }] } });
@@ -66,15 +66,6 @@ export function themeReducer(state: EditorState, action: Action): EditorState {
     case "toggle_section": {
       const field = action.section === "hero" ? "hero" : action.section === "featuredProducts" ? "featuredProducts" : "footer";
       return recordTheme(state, { ...state.theme, [field]: { ...state.theme[field], enabled: action.enabled } });
-    }
-    case "reorder_sections": {
-      const order = [...state.theme.sectionOrder];
-      const from = order.indexOf(action.active);
-      const to = order.indexOf(action.over);
-      if (from < 0 || to < 0 || from === to) return state;
-      order.splice(from, 1);
-      order.splice(to, 0, action.active);
-      return recordTheme(state, { ...state.theme, sectionOrder: order });
     }
     case "reset": return recordTheme(state, cloneDefaultTheme());
     case "end_group": return state.groupKey ? { ...state, groupKey: null } : state;
@@ -99,7 +90,7 @@ interface ThemeEditorValue {
   canRedo: boolean;
   updateGeneral: (patch: Partial<GeneralSettings>, groupKey?: string) => void;
   updateHeader: (patch: Partial<HeaderSettings>, groupKey?: string) => void;
-  updateNavigation: (id: string, patch: { label?: string; url?: string }) => void;
+  updateNavigation: (id: string, patch: { label?: string; url?: string }, groupKey?: string) => void;
   addNavigation: () => void;
   removeNavigation: (id: string) => void;
   updateHero: (patch: Partial<HeroSettings>, groupKey?: string) => void;
@@ -108,7 +99,6 @@ interface ThemeEditorValue {
   toggleProduct: (id: string) => void;
   setProductLimit: (limit: number) => void;
   toggleSection: (section: StoreSection, enabled: boolean) => void;
-  reorderSections: (active: StoreSection, over: StoreSection) => void;
   reset: () => void;
   undo: () => void;
   redo: () => void;
@@ -135,13 +125,16 @@ export function ThemeEditorProvider({ children }: { children: ReactNode }) {
     }
   }, [loaded, state.theme, state.storageError]);
 
-  const grouped = useCallback((type: "general" | "header" | "hero" | "featured" | "footer", patch: object, groupKey?: string) => {
+  const grouped = useCallback((action: GroupedAction) => {
     if (groupTimer.current) clearTimeout(groupTimer.current);
-    dispatch({ type, patch, groupKey } as Action);
-    if (groupKey) groupTimer.current = setTimeout(() => dispatch({ type: "end_group" }), 650);
+    dispatch(action);
+    if ("groupKey" in action && action.groupKey) groupTimer.current = setTimeout(() => dispatch({ type: "end_group" }), 650);
   }, []);
 
+  useEffect(() => () => { if (groupTimer.current) clearTimeout(groupTimer.current); }, []);
+
   const reset = useCallback(() => {
+    if (groupTimer.current) clearTimeout(groupTimer.current);
     try {
       clearSavedTheme();
       dispatch({ type: "storage_error", issue: null });
@@ -157,18 +150,17 @@ export function ThemeEditorProvider({ children }: { children: ReactNode }) {
     storageError,
     canUndo: state.past.length > 0,
     canRedo: state.future.length > 0,
-    updateGeneral: (patch, groupKey) => grouped("general", patch, groupKey),
-    updateHeader: (patch, groupKey) => grouped("header", patch, groupKey),
-    updateNavigation: (id, patch) => dispatch({ type: "navigation", id, patch }),
+    updateGeneral: (patch, groupKey) => grouped({ type: "general", patch, groupKey }),
+    updateHeader: (patch, groupKey) => grouped({ type: "header", patch, groupKey }),
+    updateNavigation: (id, patch, groupKey) => grouped({ type: "navigation", id, patch, groupKey }),
     addNavigation: () => dispatch({ type: "add_navigation" }),
     removeNavigation: (id) => dispatch({ type: "remove_navigation", id }),
-    updateHero: (patch, groupKey) => grouped("hero", patch, groupKey),
-    updateFeatured: (patch, groupKey) => grouped("featured", patch, groupKey),
-    updateFooter: (patch, groupKey) => grouped("footer", patch, groupKey),
+    updateHero: (patch, groupKey) => grouped({ type: "hero", patch, groupKey }),
+    updateFeatured: (patch, groupKey) => grouped({ type: "featured", patch, groupKey }),
+    updateFooter: (patch, groupKey) => grouped({ type: "footer", patch, groupKey }),
     toggleProduct: (id) => dispatch({ type: "toggle_product", id }),
     setProductLimit: (limit) => dispatch({ type: "set_product_limit", limit }),
     toggleSection: (section, enabled) => dispatch({ type: "toggle_section", section, enabled }),
-    reorderSections: (active, over) => dispatch({ type: "reorder_sections", active, over }),
     reset,
     undo: () => dispatch({ type: "undo" }),
     redo: () => dispatch({ type: "redo" }),

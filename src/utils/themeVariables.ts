@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
+import type { StoreFont } from "@/constants/fonts";
 import type { ThemeConfig } from "@/types/theme";
 
-const fontVariables: Record<ThemeConfig["general"]["bodyFont"], string> = {
+const fontVariables: Record<StoreFont, string> = {
   "Work Sans": "var(--font-work-sans)",
   Fraunces: "var(--font-fraunces)",
   "DM Sans": "var(--font-dm-sans)",

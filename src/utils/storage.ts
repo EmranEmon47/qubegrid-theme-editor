@@ -1,11 +1,9 @@
 import { cloneDefaultTheme } from "@/data/defaultTheme";
-import type { StoreFont, StoreSection, ThemeConfig } from "@/types/theme";
+import { STORE_FONTS } from "@/constants/fonts";
+import type { ThemeConfig } from "@/types/theme";
 
-const STORAGE_KEY = "qubegrid-theme-editor";
+export const STORAGE_KEY = "qubegrid-theme-editor";
 const STORAGE_VERSION = 1;
-const fonts: StoreFont[] = ["Work Sans", "Fraunces", "DM Sans", "Lora"];
-const sections: StoreSection[] = ["hero", "featuredProducts", "footer"];
-
 export type ThemeLoadResult = { theme: ThemeConfig; issue: string | null };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -21,10 +19,8 @@ function hasNoBlobUrls(value: unknown): boolean {
 
 function isThemeConfig(value: unknown): value is ThemeConfig {
   if (!isRecord(value)) return false;
-  const { general, header, hero, featuredProducts, footer, sectionOrder } = value;
+  const { general, header, hero, featuredProducts, footer } = value;
   if (![general, header, hero, featuredProducts, footer].every(isRecord)) return false;
-  if (!Array.isArray(sectionOrder) || sectionOrder.length !== sections.length) return false;
-  if (!sectionOrder.every((section) => sections.includes(section as StoreSection)) || new Set(sectionOrder).size !== sections.length) return false;
 
   const g = general as Record<string, unknown>;
   const h = header as Record<string, unknown>;
@@ -33,7 +29,7 @@ function isThemeConfig(value: unknown): value is ThemeConfig {
   const f = footer as Record<string, unknown>;
   if (![g.storeName, g.primaryColor, g.secondaryColor, g.backgroundColor].every((item) => typeof item === "string")) return false;
   if (![g.primaryColor, g.secondaryColor, g.backgroundColor].every((color) => /^#[0-9a-f]{6}$/i.test(color as string))) return false;
-  if (!fonts.includes(g.bodyFont as StoreFont)) return false;
+  if (!STORE_FONTS.includes(g.bodyFont as (typeof STORE_FONTS)[number])) return false;
   if (typeof h.logoUrl !== "string" || typeof h.announcementEnabled !== "boolean" || typeof h.announcementText !== "string" || !Array.isArray(h.navigation)) return false;
   if (!h.navigation.every((item) => isRecord(item) && typeof item.id === "string" && typeof item.label === "string" && typeof item.url === "string")) return false;
   if (typeof he.enabled !== "boolean" || ![he.heading, he.subheading, he.backgroundImageUrl, he.backgroundImageDataUrl, he.buttonText, he.buttonUrl].every((item) => typeof item === "string")) return false;

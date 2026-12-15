@@ -22,7 +22,7 @@ export function ImageUploadControl({ label, onUploaded }: { label: string; onUpl
           event.target.value = "";
         }}
       />
-      <span className="upload-note">JPEG · max 5 MB source</span>
+      <span className="upload-note">Image file · max 5 MB source</span>
       {error && <span className="field-error upload-error" role="alert">{error}</span>}
     </div>
   );

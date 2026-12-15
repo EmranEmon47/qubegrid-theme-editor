@@ -7,7 +7,7 @@ export function StoreHeader({ theme }: { theme: ThemeConfig }) {
   return (
     <header className="store-header">
       <StoreLink className="store-brand" href="/">
-        {logoSrc ? <img className="store-logo" src={logoSrc} alt={theme.general.storeName} /> : <span className="brand-mark" aria-hidden="true">E<span>✳</span>O</span>}
+        {logoSrc ? <img className="store-logo" src={logoSrc} alt={theme.general.storeName} /> : <span className="brand-mark" aria-hidden="true">E<span>◈</span>O</span>}
         <span className="brand-name">{theme.general.storeName}</span>
       </StoreLink>
       <nav className="store-nav" aria-label="Store navigation">

@@ -52,10 +52,9 @@ describe("themeReducer", () => {
     expect(themeReducer(before, { type: "set_product_limit", limit: 0 }).theme.featuredProducts.productLimit).toBe(1);
   });
 
-  it("resets all theme fields and section order to defaults", () => {
+  it("resets all theme fields to defaults", () => {
     let state = createInitialEditorState();
     state = themeReducer(state, { type: "general", patch: { storeName: "Changed" } });
-    state = themeReducer(state, { type: "reorder_sections", active: "footer", over: "hero" });
     const reset = themeReducer(state, { type: "reset" });
     expect(reset.theme).toEqual(cloneDefaultTheme());
   });
@@ -73,6 +72,16 @@ describe("themeReducer", () => {
     expect(state.theme.general.storeName).toBe("Ember & Oak");
   });
 
+  it("groups successive navigation URL edits into one undo step", () => {
+    let state = createInitialEditorState();
+    const id = state.theme.header.navigation[0].id;
+    state = themeReducer(state, { type: "navigation", id, patch: { url: "/c" }, groupKey: `navigation.${id}.url` });
+    state = themeReducer(state, { type: "navigation", id, patch: { url: "/coffee" }, groupKey: `navigation.${id}.url` });
+    expect(state.past).toHaveLength(1);
+    state = themeReducer(state, { type: "undo" });
+    expect(state.theme.header.navigation[0].url).toBe("/collections/coffee");
+  });
+
   it("clears redo history after a new edit and caps history at 30 snapshots", () => {
     let state = createInitialEditorState();
     for (let index = 0; index < 35; index++) state = themeReducer(state, { type: "general", patch: { storeName: `Shop ${index}` } });
@@ -83,15 +92,4 @@ describe("themeReducer", () => {
     expect(state.future).toHaveLength(0);
   });
 
-  it("reorders sections without changing settings and ignores invalid or identical moves", () => {
-    const before = createInitialEditorState();
-    const moved = themeReducer(before, { type: "reorder_sections", active: "footer", over: "hero" });
-    expect(moved.theme.sectionOrder).toEqual(["footer", "hero", "featuredProducts"]);
-    expect(moved.theme.hero).toEqual(before.theme.hero);
-    expect(themeReducer(before, { type: "reorder_sections", active: "invalid" as never, over: "footer" }).theme).toEqual(before.theme);
-    expect(themeReducer(before, { type: "reorder_sections", active: "hero", over: "hero" })).toBe(before);
-    expect(themeReducer(moved, { type: "undo" }).theme.sectionOrder).toEqual(before.theme.sectionOrder);
-    expect(themeReducer(moved, { type: "undo" }).future[0].hero).toEqual(before.theme.hero);
-    expect(themeReducer(themeReducer(moved, { type: "undo" }), { type: "redo" }).theme.sectionOrder).toEqual(moved.theme.sectionOrder);
-  });
 });

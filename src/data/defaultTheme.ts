@@ -42,7 +42,6 @@ export const defaultTheme: ThemeConfig = {
     ],
     copyrightText: "© 2026 Ember & Oak Coffee. All rights reserved.",
   },
-  sectionOrder: ["hero", "featuredProducts", "footer"],
 };
 
 export function cloneDefaultTheme(): ThemeConfig {
