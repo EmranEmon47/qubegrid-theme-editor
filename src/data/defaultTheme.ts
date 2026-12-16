@@ -21,7 +21,8 @@ export const defaultTheme: ThemeConfig = {
   hero: {
     enabled: true,
     heading: "A slower kind of morning.",
-    subheading: "Thoughtfully sourced coffee, roasted fresh and made for the moments that matter.",
+    subheading:
+      "Thoughtfully sourced coffee, roasted fresh and made for the moments that matter.",
     backgroundImageUrl: "",
     backgroundImageDataUrl: "",
     buttonText: "Explore our coffee",
@@ -31,14 +32,28 @@ export const defaultTheme: ThemeConfig = {
     enabled: true,
     heading: "Find your daily ritual",
     productLimit: 4,
-    selectedProductIds: ["house-espresso", "morning-light", "cedar-decaf", "origin-box"],
+    selectedProductIds: [
+      "house-espresso",
+      "morning-light",
+      "cedar-decaf",
+      "origin-box",
+    ],
   },
   footer: {
     enabled: true,
-    description: "Good coffee, made with care. Roasted weekly in the foothills of the Pacific Northwest.",
+    description:
+      "Good coffee, made with care. Roasted weekly in the foothills of the Pacific Northwest.",
     socialLinks: [
-      { id: "social-instagram", label: "Instagram", url: "https://instagram.com" },
-      { id: "social-pinterest", label: "Pinterest", url: "https://pinterest.com" },
+      {
+        id: "social-Linkedin",
+        label: "Linkedin",
+        url: "https://www.linkedin.com/in/abdullah-al-emran-emon/",
+      },
+      {
+        id: "social-Github",
+        label: "Github",
+        url: "https://github.com/EmranEmon47",
+      },
     ],
     copyrightText: "© 2026 Ember & Oak Coffee. All rights reserved.",
   },
